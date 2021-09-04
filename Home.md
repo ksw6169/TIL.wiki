@@ -514,5 +514,104 @@ public static void main(String[] args) {
 
 <br>
 
+### 기본형을 사용하는 함수형 인터페이스
+
+래퍼 클래스가 아닌 기본형을 사용하는 함수형 인터페이스도 제공된다. 래퍼 클래스를 사용하는 경우 오토박싱, 언박싱 과정이 수반되므로 성능 저하가 발생할 수 있다. 이를 방지하기 위해 기본형을 지원하는 함수형 인터페이스로 대체가 가능한 경우에는 가급적 기본형을 지원하는 함수형 인터페이스를 사용하자. 
+
+- `DoubleToIntFunction` / `int applyAsInt(double d)`
+- `ToIntFunction<T>` / `int applyAsInt(T value)`
+- `IntFunction<R>` / `R apply(T t, U u)`
+- `ObjIntConsumer<T>` / `void accept(T t, U u)`
+
+> **참고**<br>
+> 
+> 다른 기본형 타입으로도 함수형 인터페이스가 제공된다. (ex. IntToDoubleFunction)
+> IntFunction, ToIntFunction, IntToLongFunction은 있어도 IntToIntFunction은 없는데, 그 이유는 IntUnaryOperator가 그 역할을 하기 때문이다. 매개변수의 타입과 반환 타입이 일치할 때는 Function 대신 UnaryOperator를 사용하자.
+
+<br>
+
+## 1.5 Function의 합성과 Predicate의 결합
+
+`java.util.function` 패키지의 함수형 인터페이스에는 추상 메소드 외에도 Function의 합성과 Predicate의 결합을 지원하는 default, static 메소드가 정의되어 있다. 
+
+```
+Function에 정의된 메소드
+default <V> Function<T, V> andThen(Function<? super R, ? extends V) after)
+default <V> Function<V, R> compose(Function<? super V, ? extends T) before)
+static <T> Function<T, T> identity()
+
+Predicate에 정의된 메소드
+default Predicate<T> and(Predicate<? super T> other)
+default Predicate<T> or(Predicate<? super T> other)
+default Predicate<T> negate()
+static <T> Predicate<T> isEqual(Object targetRef)
+```
+
+<br>
+
+### Function의 합성
+
+수학에서 두 함수를 합성해 하나의 새로운 함수를 만들어낼 수 있는 것처럼, 두 람다식을 합성해서 새로운 람다식을 만들 수 있다. 두 함수의 합성은 어느 함수를 먼저 적용하느냐에 따라 달라질 수 있다. 예를 들어 f.andThen(g)는 함수 f를 먼저 적용하고, 그 다음에 함수 g를 적용한다. 그리고 f.compose(g)는 반대로 g를 먼저 적용하고 f를 적용한다.
+
+```java
+// andThen()은 함수 f를 먼저 적용하고 g를 적용한다.
+default <V> Function<T, V> andThen(Function<? super R, ? extends V) after)
+
+// 입력 T를 받아 V를 반환하도록 2개의 Function을 합성한다.
+T -> Function<T, R> apply() -> R -> Function<R, V> apply() -> V
+
+// compose()는 함수 g를 먼저 적용하고 f를 적용한다.
+default <V> Function<V, R> compose(Function<? super V, ? extends T) before)
+
+// 입력 V를 받아 R을 반환하도록 2개의 Function을 합성한다.
+V -> Function<V, T> apply() -> T -> Function<T, R> apply() -> R
+```
+
+<br>
+
+예를 들어 문자열을 숫자로 변환하는 함수 f와 숫자를 2진 문자열로 변환하는 함수 g를 andThen() 으로 합성하여 새로운 함수 h를 만들어낼 수 있다.
+
+```java
+Function<String, Integer> f = (s) -> Integer.parseInt(s, 16);
+Function<Integer, String> g = (i) -> Integer.toBinaryString(i);
+Function<String, String> h = f.andThen(g);
+```
+
+그리고 identity() 는 함수를 적용하기 이전과 이후가 동일한 '항등 함수'가 필요할 때 사용한다. 
+
+```java
+Function<String, String> f = x -> x;
+// Function<String, String> f = Function.identity();  // 위 문장과 동일
+System.out.println(f.apply("AAA"));  // AAA가 그대로 출력됨
+```
+
+항등 함수는 잘 사용되지 않는 편이며, 나중에 배울 map()으로 변환 작업을 할 때 변환없이 그대로 처리하고자 할 때 사용된다.
+
+<br>
+
+### Predicate의 결합
+
+여러 조건식을 논리 연산자인 &&, ||, ! 으로 연결해서 하나의 식을 구성할 수 있는 것처럼 여러 Predicate을 and(), or(), negate() 로 연결해서 하나의 새로운 Predicate으로 결합할 수 있다.
+
+```java
+Predicate<Integer> p = i -> i < 100;
+Predicate<Integer> q = i -> i < 200;
+Predicate<Integer> r = i -> i % 2 == 0;
+Predicate<Integer> notP = p.negate();   // i >= 100
+
+// i >= 100 && (i < 200 || i % 2 == 0)
+Predicate<Integer> all = notP.and(q.or(r));
+System.out.println(all.test(150));  // true
+```
+
+그리고 static 메소드인 isEqual() 은 두 대상을 비교하는 Predicate을 만들 때 사용한다. 먼저 isEquals() 의 매개변수로 비교 대상을 하나 지정하고, 또 다른 비교 대상은 test() 의 매개변수로 지정한다.
+
+```java
+Predicate<String> p = Predicate.isEqual(str1);
+boolean result = p.test(str2);  // str1과 str2가 같은지 비교하여 결과를 반환
+```
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
