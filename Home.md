@@ -426,5 +426,93 @@ Function의 변형으로 매개변수 타입과 반환 타입이 모두 일치�
 
 <br>
 
+다음은 함수형 인터페이스들을 사용하는 예제다.
+
+```java
+public static void main(String[] args) {
+    Supplier<Integer> s = () -> (int)(Math.random() * 100) + 1;
+    Consumer<Integer> c = i -> System.out.print(i + ", ");
+    Predicate<Integer> p = i -> i % 2 == 0;
+    Function<Integer, Integer> f = i -> i/10*10;
+
+    List<Integer> list = new ArrayList<>();
+    makeRandomList(s, list);
+    System.out.println(list);
+
+    printEvenNum(p, c, list);
+
+    List<Integer> newList = doSomething(f, list);
+    System.out.println(newList);
+}
+
+// list의 원소를 Function을 수행해 변환한다.
+static <T> List<T> doSomething(Function<T, T> f, List<T> list) {
+    List<T> newList = new ArrayList<>(list.size());
+
+    for (T i : list) {
+        newList.add(f.apply(i));
+    }
+
+    return newList;
+}
+
+// list의 원소 중 Predicate을 만족하는 원소를 Consumer에 전달해 출력한다.
+static <T> void printEvenNum(Predicate<T> p, Consumer<T> c, List<T> list) {
+    System.out.print("[");
+
+    for (T i : list) {
+        if (p.test(i))
+            c.accept(i);
+    }
+
+    System.out.println("]");
+}
+
+// Supplier에서 제공하는 난수를 list에 추가한다.
+static <T> void makeRandomList(Supplier<T> s, List<T> list) {
+    for (int i=0; i<10; i++)
+        list.add(s.get());
+}
+}
+```
+
+```java
+public static void main(String[] args) {
+    List<Integer> list = new ArrayList<>();
+    for (int i=0; i<10; i++)
+        list.add(i);
+
+    // list의 모든 요소를 출력
+    list.forEach(i -> System.out.print(i + ","));
+    System.out.println();
+
+    // list에서 2 또는 3의 배수를 제거한다.
+    list.removeIf(i -> i % 2 == 0 || i % 3 == 0);
+    System.out.println(list);
+
+    // list의 각 요소에 10을 곱한다.
+    list.replaceAll(i -> i * 10);
+    System.out.println(list);
+
+    Map<String, String> map  = new HashMap<>();
+    map.put("1", "1");
+    map.put("2", "2");
+    map.put("3", "3");
+    map.put("4", "4");
+
+    // map의 모든 요소를 {k,v}의 형식으로 출력한다.
+    map.forEach((k, v) -> System.out.println("{" + k + ", " + v + "}, "));
+    System.out.println();
+}
+```
+
+<br>
+
+> **참고**<br>
+>
+> Map 인터페이스의 compute로 시작하는 메소드들은 map의 value를 변환하는 일을 하고 merge()는 map을 병합하는 일을 한다.
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
