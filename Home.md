@@ -659,5 +659,22 @@ Function<String, Boolean> f2 = obj::equals;          // 메소드 참조
 
 <br>
 
+### 람다식을 메소드 참조로 변환하는 방법
+```
+1. static 메소드 참조
+(x) -> ClassName.method(x)  // 람다식
+ClassName::method           // 메소드 참조
+
+2. 인스턴스 메소드 참조
+(obj, x) -> obj.method(x)  // 람다식
+ClassName::method          // 메소드 참조
+
+3. 특정 객체 인스턴스 메소드 참조
+(x) -> obj.method(x)
+obj::method  // 람다식
+```
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
