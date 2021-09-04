@@ -676,5 +676,33 @@ obj::method  // 람다식
 
 <br>
 
+### 생성자의 메소드 참조
+
+생성자를 호출하는 람다식도 메소드 참조로 변환할 수 있다.
+
+```java
+Supplier<MyClass> s = () -> new MyClass();  // 람다식
+Supplier<MyClass> s = MyClass::new;         // 메소드 참조
+```
+
+매개변수가 있는 생성자라면 매개변수의 개수에 따라 알맞은 함수형 인터페이스를 사용하면 된다. 필요하다면 함수형 인터페이스를 새로 정의해야 한다.
+
+```java
+Function<Integer, MyClass> f = (i) -> new MyClass(i);  // 람다식
+Function<Integer, MyClass> f2 = MyClass::new;          // 메소드 참조
+
+BiFunction<Integer, String, MyClass> bf = (i, s) -> new MyClass(i, s);  // 람다식
+BiFunction<Integer, String, MyClass> bf2 = MyClass::new;                // 메소드 참조
+```
+
+그리고 배열을 생성할 때는 아래와 같이 하면 된다.
+
+```java
+Function<Integer, int[]> f = x -> new int[x];  // 람다식
+Function<Integer, int[]> f2 = int[]::new;      // 메소드 참조
+```
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
