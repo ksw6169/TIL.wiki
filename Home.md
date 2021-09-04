@@ -523,6 +523,8 @@ public static void main(String[] args) {
 - `IntFunction<R>` / `R apply(T t, U u)`
 - `ObjIntConsumer<T>` / `void accept(T t, U u)`
 
+<br>
+
 > **참고**<br>
 > 
 > 다른 기본형 타입으로도 함수형 인터페이스가 제공된다. (ex. IntToDoubleFunction)
