@@ -613,5 +613,51 @@ boolean result = p.test(str2);  // str1과 str2가 같은지 비교하여 결과
 
 <br>
 
+## 1.6 메소드 참조(Method reference)
+
+항상 사용할 수 있는 것은 아니지만 람다식을 더욱 간결하게 표현할 수 있는 방법이 있다. **람다식이 하나의 메소드만 호출하는 경우에는 메소드 참조를 사용해 람다식을 간략히 할 수 있다.** 예를 들어 문자열을 정수로 변환하는 람다식은 아래와 같이 작성할 수 있다.
+
+```java
+Function<String, Integer> f = (String s) -> Integer.parseInt(s);
+```
+
+이 람다식을 메소드 참조로 표현하면 아래와 같다.
+
+```java
+Integer wrapper(String s) {
+    return Integer.parseInt(s);
+}
+```
+
+Integer.parseInt() 만 호출하고 있으므로 wrapper method를 사용할 것이 아니라 람다식에서 이 메소드를 직접 호출하도록 메소드 참조를 사용할 수 있다.
+
+```java
+// 일반 람다식
+Function<String, Integer> f = (String s) -> Integer.parseInt(s);
+
+// 메소드 참조(컴파일러는 좌변의 Function 인터페이스에 지정된 제네릭 타입으로부터 타입을 추론해서 사용할 수 있게 해줌)
+Function<String, Integer> f = Integer::parseInt;
+```
+
+타입 추론이 가능한 상황이라면 더 생략해서 람다식의 매개변수들을 없앨 수도 있다.
+
+```java
+// 일반 람다식
+BiFunction<String, String, Boolean> f = (s1, s2) -> s1.equals(s2);
+
+// 메소드 참조(두 개의 String 매개변수를 받는 것을 알 수 있으므로 람다식의 매개변수 제거 가능)
+BiFunction<String, String, Boolean> f = String::equals();
+```
+
+Boolean을 반환하는 equals 메소드는 다른 클래스에도 존재할 수 있기 때문에 equals 앞에 클래스 이름은 반드시 필요하다. 추가로 이미 생성된 객체의 메소드를 람다식에서 사용한 경우에는 클래스 이름 대신 그 객체의 참조 변수를 적어줘야 한다.
+
+```java
+MyClass obj = new MyClass();
+Function<String, Boolean> f = (x) -> obj.equals(x);  // 람다식
+Function<String, Boolean> f2 = obj::equals;          // 메소드 참조
+```
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
