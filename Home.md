@@ -231,5 +231,74 @@ interface MyFunction {
 
 <br>
 
+### 함수형 인터페이스 타입의 매개변수와 반환 타입
+
+함수형 인터페이스는 매개변수로 받을 수 있고, 반환 타입으로 지정할 수도 있다.
+
+```java
+@FunctionalInterface
+interface MyFunction {
+    void myMethod();
+}
+
+// 매개변수로 함수형 인터페이스를 받아 처리
+void aMethod(MyFunction f) {
+    f.myMethod();
+}
+
+// 참조 변수로 함수형 인터페이스를 전달
+MyFunction f = () -> System.out.println("myMethod()");
+aMethod(f);
+
+// 참조 변수 없이 람다식을 직접 매개변수로 지정하는 것도 가능하다. 
+aMethod(() -> System.out.println("myMethod()");
+```
+
+메소드의 반환 타입이 함수형 인터페이스라면 함수형 인터페이스의 추상 메소드와 동등한 람다식을 가리키는 참조 변수를 반환하거나 람다식을 직접 반환할 수 있다.
+
+```java
+MyFunction myMethod() {
+    // 이 코드는 return () -> {}; 로 줄일 수 있다.
+    MyFunction f = () -> {};
+    return f;
+}
+```
+
+<br>
+
+### 람다식의 타입과 형변환
+
+함수형 인터페이스로 람다식을 참조할 수 있는 것일 뿐, 람다식의 타입이 함수형 인터페이스의 타입과 일치하는 것은 아니다. 람다식은 익명 객체이고 익명 객체는 타입이 없다. (정확히는 타입은 있지만 컴파일러가 임의로 이름을 정하기 때문에 알 수 없는 것이다.)
+
+```java
+// 컴파일러가 임의로 정한 람다식의 타입
+LambdaEx2$$Lambda$1
+LambdaEx2$$Lambda$2
+```
+
+그래서 대입 연산자의 양변을 일치시키기 위해 아래와 같이 형변환이 필요하다.
+
+```java
+MyFunction f = (MyFunction) (() -> {});  // 양변의 타입이 다르므로 형변환이 필요
+```
+
+람다식은 MyFunction 인터페이스를 직접 구현하지 않았지만, 이 인터페이스를 구현한 클래스의 객체와 완전히 동일하기 때문에 위와 같은 형변환을 허용한다. 그리고 이 형변환은 생략 가능하다.
+
+<br>
+
+람다식은 이름이 없는 객체지만 아래와 같이 Object 타입으로는 형변환할 수 없다. 람다식은 오직 함수형 인터페이스로만 형변환이 가능하다.
+
+```java
+Object obj = (Object) (() -> {});  // ERROR. 함수형 인터페이스로만 형변환 가능
+```
+
+굳이 Object 타입으로 형변환하려면 먼저 함수형 인터페이스로 변환해야 한다.
+
+```java
+Object obj = (Object)(MyFunction)(() -> {});
+```
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
