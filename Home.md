@@ -345,5 +345,68 @@ void method(int i) {
 
 <br>
 
+## 1.4 java.util.function package
+
+`java.util.function` package에 일반적으로 자주 쓰이는 형식의 메소드를 함수형 인터페이스로 미리 정의되어 있다. 가급적이면 매번 새로운 함수형 인터페이스를 정의하지 말고 이 패키지의 인터페이스를 활용하는 것이 좋다. 그래야 함수형 인터페이스에 정의된 메소드 이름도 통일되고, 재사용성이나 유지보수 측면에서도 좋기 때문이다. 
+
+<br>
+
+### 자주 쓰이는 기본적인 함수형 인터페이스(java.util.function package)
+
+매개변수와 반환값의 유무에 따라 4개의 함수형 인터페이스가 정의되어 있고,  Function의 변형으로 Predicate이 있는데 반환값이 boolean 이라는 것만 제외하면 Function과 동일하다.  
+
+- `java.lang.Runnable` / `void run()` : 매개변수도 없고 반환값도 없음
+- `Supplier<T>` / `T get()` : 매개변수는 없고 반환값만 있음
+- `Consumer<T>` / `void accept(T t)` : Supplier와 반대로 매개변수만 있고 반환값이 없음
+- `Function<T, R>` / `R apply(T t)` :  일반적인 함수. 하나의 매개변수를 받아 결과를 반환
+- `Predicate<T>` / `boolean test(T t)` : 조건식을 함수로 표현하는 데 사용
+
+<br>
+
+> **타입 매개변수 T, R**<br>
+>
+> T는 Type을, R은 Return Type을 의미한다.
+
+<br>
+
+### 조건식의 표현에 사용되는 Predicate
+
+Predicate은 Function의 변형으로 반환 타입이 boolean 이라는 것만 다르다. Predicate은 조건식을 람다식으로 표현하는데 사용된다.
+
+```java
+Predicate<String> isEmptyStr = s -> s.length() == 0;
+String s = "";
+
+if (isEmptyStr.test(s))  // if(s.length() == 0)
+    System.out.println("This is an empty String.");
+```
+
+<br>
+
+### 매개변수가 두 개인 함수형 인터페이스
+
+매개변수가 두 개인 함수형 인터페이스는 이름 앞에 접두사 Bi 가 붙는다.
+
+- `BiConsumer<T, U>` / `void accept(T t, U u)` : 매개변수만 있고 반환값이 없음
+- `BiPredicate<T, U>` / `boolean test(T t, U u)` : 조건식 표현에 사용
+- `BiFunction<T, U, R>` / `R apply(T t, U u)` : 두 개의 매개변수를 받아 하나의 결과를 반환
+
+<br>
+
+> **BiSupplier 인터페이스가 없는 이유**<br>
+>
+> Supplier는 매개변수는 없고 반환값만 존재하는데, 메소드는 두 개의 값을 반환할 수 없으므로 BiSupplier가 없는 것이다.
+
+<br>
+
+### UnaryOperator와 BinaryOperator
+
+Function의 변형으로 매개변수 타입과 반환 타입이 모두 일치한다는 점만 제외하고는 Function과 같다.
+
+- `UnaryOperator<T>` / `T apply(T t)` : Function의 자손으로 Function과 달리 매개변수와 결과의 타입이 같다.
+- `BinaryOperator<T>` / `T apply(T t, T t)` : BiFunction의 자손으로 BiFunction과 달리 매개변수와 결과의 타입이 같다.
+
+<br>
+
 ## 참고 자료
 - 자바의 정석 3판
